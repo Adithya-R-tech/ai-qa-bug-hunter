@@ -1,0 +1,6 @@
+playwright
+google-genai
+streamlit
+pillow
+python-dotenv
+python-docx
