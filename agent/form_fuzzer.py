@@ -13,7 +13,9 @@ def run_form_fuzzer(url: str):
                 "--no-sandbox",
                 "--disable-dev-shm-usage",
                 "--disable-gpu",
-                "--single-process",
+                "--disable-extensions",
+                "--disable-background-networking",
+                "--mute-audio",
             ],
         )
         page = browser.new_page(viewport={"width": 1280, "height": 800})
@@ -26,7 +28,7 @@ def run_form_fuzzer(url: str):
         )
 
         page.goto(url, wait_until="domcontentloaded", timeout=30000)
-        page.wait_for_timeout(1500)
+        page.wait_for_timeout(800)
 
         # Find visible text/email/search/password inputs and textareas
         inputs = page.locator(

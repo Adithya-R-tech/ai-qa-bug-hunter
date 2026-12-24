@@ -17,7 +17,9 @@ def run_browser_qa(url: str, output_dir: str = "outputs/screenshots"):
                 "--no-sandbox",
                 "--disable-dev-shm-usage",
                 "--disable-gpu",
-                "--single-process",
+                "--disable-extensions",
+                "--disable-background-networking",
+                "--mute-audio",
             ],
         )
 
@@ -39,8 +41,8 @@ def run_browser_qa(url: str, output_dir: str = "outputs/screenshots"):
         )
 
         desktop_page.goto(url, wait_until="domcontentloaded", timeout=30000)
-        desktop_page.wait_for_timeout(1500)
-        desktop_page.screenshot(path=desktop_path, full_page=True)
+        desktop_page.wait_for_timeout(800)
+        desktop_page.screenshot(path=desktop_path, full_page=False)
 
         total_links = desktop_page.locator("a").count()
         desktop_context.close()
@@ -53,8 +55,8 @@ def run_browser_qa(url: str, output_dir: str = "outputs/screenshots"):
         )
         mobile_page = mobile_context.new_page()
         mobile_page.goto(url, wait_until="domcontentloaded", timeout=30000)
-        mobile_page.wait_for_timeout(1500)
-        mobile_page.screenshot(path=mobile_path, full_page=True)
+        mobile_page.wait_for_timeout(800)
+        mobile_page.screenshot(path=mobile_path, full_page=False)
 
         mobile_overflow = mobile_page.evaluate(
             "document.documentElement.scrollWidth > document.documentElement.clientWidth"
