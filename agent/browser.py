@@ -2,6 +2,14 @@ import os
 from playwright.sync_api import sync_playwright
 
 
+def block_heavy(route):
+    """Block heavy media/fonts to prevent OOM crashes on Streamlit Cloud."""
+    if route.request.resource_type in ["media", "font"]:
+        route.abort()
+    else:
+        route.continue_()
+
+
 def run_browser_qa(url: str, output_dir: str = "outputs/screenshots"):
     os.makedirs(output_dir, exist_ok=True)
     desktop_path = os.path.join(output_dir, "desktop.png")
@@ -26,6 +34,7 @@ def run_browser_qa(url: str, output_dir: str = "outputs/screenshots"):
         # --- Desktop View (1280x800) ---
         desktop_context = browser.new_context(viewport={"width": 1280, "height": 800})
         desktop_page = desktop_context.new_page()
+        desktop_page.route("**/*", block_heavy)
 
         desktop_page.on(
             "console",
@@ -54,6 +63,8 @@ def run_browser_qa(url: str, output_dir: str = "outputs/screenshots"):
             has_touch=True,
         )
         mobile_page = mobile_context.new_page()
+        mobile_page.route("**/*", block_heavy)
+
         mobile_page.goto(url, wait_until="domcontentloaded", timeout=30000)
         mobile_page.wait_for_timeout(800)
         mobile_page.screenshot(path=mobile_path, full_page=False)
