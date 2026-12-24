@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import streamlit as st
 import streamlit.components.v1 as components
 from agent.browser import run_browser_qa
@@ -10,6 +12,16 @@ st.set_page_config(
     page_icon="🔍",
     layout="wide"
 )
+
+# --- CLOUD DEPLOYMENT: Auto-install Playwright Chromium ---
+@st.cache_resource
+def install_playwright():
+    subprocess.run(
+        [sys.executable, "-m", "playwright", "install", "chromium"],
+        check=True
+    )
+
+install_playwright()
 
 # --- INTERACTIVE CURSOR SPOTLIGHT GLOW (Injected into Parent DOM) ---
 components.html("""
