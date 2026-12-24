@@ -304,12 +304,17 @@ if start_scan:
 
     with tab1:
         st.markdown(visual_bugs)
-        if report_path and os.path.exists(report_path):
-            with open(report_path, "rb") as f:
+        if isinstance(report_path, (tuple, list)):
+            report_file = report_path[0]
+        else:
+            report_file = report_path
+
+        if isinstance(report_file, str) and os.path.exists(report_file):
+            with open(report_file, "rb") as f:
                 st.download_button(
                     label="📥 Download Full Bug Report",
                     data=f.read(),
-                    file_name=os.path.basename(report_path),
+                    file_name=os.path.basename(report_file),
                     mime="text/markdown",
                 )
 
