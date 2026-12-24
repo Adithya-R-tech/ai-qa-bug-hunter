@@ -1,48 +1,73 @@
-from playwright.sync_api import sync_playwright
 import os
+from playwright.sync_api import sync_playwright
+
 
 def run_browser_qa(url: str, output_dir: str = "outputs/screenshots"):
     os.makedirs(output_dir, exist_ok=True)
+    desktop_path = os.path.join(output_dir, "desktop.png")
+    mobile_path = os.path.join(output_dir, "mobile.png")
+
     console_errors = []
     failed_requests = []
-    desktop_path = os.path.join(output_dir, "desktop_view.png")
-    mobile_path = os.path.join(output_dir, "mobile_view.png")
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(
+            headless=True,
+            args=[
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+                "--single-process",
+            ],
+        )
 
-        # --- 1. DESKTOP VIEW (1280x800) ---
-        desktop_page = browser.new_page(viewport={"width": 1280, "height": 800})
-        desktop_page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
-        desktop_page.on("response", lambda res: failed_requests.append(f"{res.status} - {res.url}") if res.status >= 400 else None)
+        # --- Desktop View (1280x800) ---
+        desktop_context = browser.new_context(viewport={"width": 1280, "height": 800})
+        desktop_page = desktop_context.new_page()
 
-        desktop_page.goto(url, wait_until="networkidle", timeout=30000)
+        desktop_page.on(
+            "console",
+            lambda msg: console_errors.append(msg.text)
+            if msg.type == "error"
+            else None,
+        )
+        desktop_page.on(
+            "response",
+            lambda res: failed_requests.append(f"{res.status} - {res.url}")
+            if res.status >= 400
+            else None,
+        )
+
+        desktop_page.goto(url, wait_until="domcontentloaded", timeout=30000)
+        desktop_page.wait_for_timeout(1500)
         desktop_page.screenshot(path=desktop_path, full_page=True)
-        links = desktop_page.locator("a[href]").evaluate_all("els => els.map(e => e.href)")
-        desktop_page.close()
 
-        # --- 2. MOBILE VIEW (iPhone size: 390x844) ---
-        mobile_page = browser.new_page(
+        total_links = desktop_page.locator("a").count()
+        desktop_context.close()
+
+        # --- Mobile View (390x844) ---
+        mobile_context = browser.new_context(
             viewport={"width": 390, "height": 844},
             is_mobile=True,
-            has_touch=True
+            has_touch=True,
         )
-        mobile_page.goto(url, wait_until="networkidle", timeout=30000)
+        mobile_page = mobile_context.new_page()
+        mobile_page.goto(url, wait_until="domcontentloaded", timeout=30000)
+        mobile_page.wait_for_timeout(1500)
         mobile_page.screenshot(path=mobile_path, full_page=True)
 
-        # Check horizontal scroll overflow on mobile
-        has_horizontal_overflow = mobile_page.evaluate(
+        mobile_overflow = mobile_page.evaluate(
             "document.documentElement.scrollWidth > document.documentElement.clientWidth"
         )
-        mobile_page.close()
+        mobile_context.close()
         browser.close()
 
     return {
         "url": url,
         "desktop_screenshot": desktop_path,
         "mobile_screenshot": mobile_path,
-        "console_errors": console_errors,
-        "failed_requests": failed_requests,
-        "total_links": len(links),
-        "mobile_overflow": has_horizontal_overflow
+        "console_errors": list(set(console_errors)),
+        "failed_requests": list(set(failed_requests)),
+        "total_links": total_links,
+        "mobile_overflow": mobile_overflow,
     }
