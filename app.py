@@ -6,7 +6,7 @@ import streamlit as st
 from agent.browser import run_browser_qa
 from agent.crawler import run_multipage_crawl
 from agent.form_fuzzer import run_form_fuzzer
-from agent.reporter import generate_bug_report
+from agent.reporter import generate_report
 from agent.vision_qa import analyze_ui_with_vision
 
 # Page Configuration
@@ -147,7 +147,7 @@ st.markdown(
         <p class="hero-subtitle">
             Paste any website link below. This AI agent acts like a real human software tester—it opens your site on Desktop &amp; Mobile,
             crawls internal pages for broken links, catches console errors, fuzz-tests forms with edge-case inputs, inspects the design using
-            Gemini Vision AI, and generates a complete Word bug report automatically.
+            Gemini Vision AI, and generates a complete bug report automatically.
         </p>
     </div>
     """,
@@ -184,7 +184,7 @@ with c3:
         <div class="step-card">
             <div class="step-label">STEP 3</div>
             <div class="step-title">AI Bug Report &amp; Fix Ideas</div>
-            <div class="step-desc">Get severity-tagged UI/responsive bugs with practical fixes in a downloadable Word (.docx) report.</div>
+            <div class="step-desc">Get severity-tagged UI/responsive bugs with practical fixes in a downloadable report.</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -230,8 +230,8 @@ if start_scan:
             qa_data["url"],
         )
 
-        st.write("📄 Generating downloadable Word (.docx) Bug Report...")
-        report_path = generate_bug_report(qa_data, fuzz_data, visual_bugs)
+        st.write("📄 Generating QA Bug Report...")
+        report_path = generate_report(qa_data, visual_bugs, fuzz_data)
 
         status_box.update(label="✅ QA Scan Completed!", state="complete", expanded=False)
 
@@ -307,10 +307,10 @@ if start_scan:
         if report_path and os.path.exists(report_path):
             with open(report_path, "rb") as f:
                 st.download_button(
-                    label="📥 Download Full Word (.docx) Bug Report",
+                    label="📥 Download Full Bug Report",
                     data=f.read(),
-                    file_name="BugHunter_AI_QA_Report.docx",
-                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    file_name=os.path.basename(report_path),
+                    mime="text/markdown",
                 )
 
     with tab2:
