@@ -18,7 +18,7 @@ An autonomous AI-powered web QA and bug-hunting agent that tests any public webs
 ## 🚀 Local Setup
 ```bash
 # 1. Clone the repository
-git clone [https://github.com/Adithya-R-tech/ai-qa-bug-hunter.git](https://github.com/Adithya-R-tech/ai-qa-bug-hunter.git)
+git clone https://github.com/Adithya-R-tech/ai-qa-bug-hunter.git
 cd ai-qa-bug-hunter
 
 # 2. Create & activate virtual environment
